@@ -13,7 +13,7 @@ sudo apt upgrade -y
 
 ```bash
 sudo swapoff -a
-sudo nano /etc/fstab
+sudo vim /etc/fstab
 ```
 
 Comment out the swap entry by adding `#` at the beginning.
@@ -24,18 +24,24 @@ Verify:
 free -h
 ```
 
-## 3. Load Kernel Modules
+## 3. Configure Kernel Modules
 
-Create the configuration file:
+Open the configuration file:
 
 ```bash
-sudo tee /etc/modules-load.d/k8s.conf <<EOF
-overlay
-br_netfilter
-EOF
+sudo vim /etc/modules-load.d/k8s.conf
 ```
 
-Load the modules:
+Add:
+
+```text
+overlay
+br_netfilter
+```
+
+Save and exit using `Esc`, `:wq`, `Enter`.
+
+Load modules:
 
 ```bash
 sudo modprobe overlay
@@ -45,21 +51,26 @@ sudo modprobe br_netfilter
 Verify:
 
 ```bash
-lsmod | grep overlay
-lsmod | grep br_netfilter
+lsmod | grep -E 'overlay|br_netfilter'
 ```
 
 ## 4. Configure Network Parameters
 
-Create the sysctl configuration file:
+Open the sysctl configuration file:
 
 ```bash
-sudo tee /etc/sysctl.d/k8s.conf <<EOF
+sudo vim /etc/sysctl.d/k8s.conf
+```
+
+Add:
+
+```text
 net.bridge.bridge-nf-call-iptables  = 1
 net.bridge.bridge-nf-call-ip6tables = 1
 net.ipv4.ip_forward                 = 1
-EOF
 ```
+
+Save and exit using `Esc`, `:wq`, `Enter`.
 
 Apply configuration:
 
@@ -87,6 +98,4 @@ sysctl net.bridge.bridge-nf-call-ip6tables
 sysctl net.ipv4.ip_forward
 ```
 
----
-
-**Next Step:** Install and configure containerd on both Master and Worker nodes.
+**Next Step:** Install containerd on both Master and Worker nodes.
